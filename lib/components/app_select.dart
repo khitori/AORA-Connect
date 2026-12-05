@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -264,9 +263,12 @@ class _AppSelectState<T> extends State<AppSelect<T>>
                                 widget._menuRadius,
                               ),
                               child: BackdropFilter(
-                                filter: ui.ImageFilter.blur(
-                                  sigmaX: 6 * t,
-                                  sigmaY: 6 * t,
+                                filter: glassBackdropFilter(
+                                  blur: AppColors.selectdropdownBlur * t,
+                                  saturation:
+                                      1 +
+                                      (AppColors.selectdropdownSaturation - 1) *
+                                          t,
                                 ),
                                 child: child,
                               ),
@@ -282,71 +284,86 @@ class _AppSelectState<T> extends State<AppSelect<T>>
                         elevation: 0,
                         shadowColor: Colors.transparent,
                         surfaceTintColor: Colors.transparent,
-                        color: AppColors.selectdropdownGlass,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: availableHeight,
+                        color: Colors.transparent,
+                        // The glass fill: a gradient with soft light along
+                        // the top and shade along the bottom.
+                        child: GlassFinish(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              widget._menuRadius,
+                            ),
                           ),
-                          child: Focus(
-                            focusNode: _menuFocus,
-                            onKeyEvent: (_, event) {
-                              if (event is KeyDownEvent &&
-                                  event.logicalKey ==
-                                      LogicalKeyboardKey.escape) {
-                                _hide(restoreFocus: true);
-                                return KeyEventResult.handled;
-                              }
-                              return KeyEventResult.ignored;
-                            },
-                            child: ListView.builder(
-                              shrinkWrap: true,
-                              padding: EdgeInsets.zero,
-                              itemCount: widget.items.length,
-                              itemBuilder: (_, index) {
-                                final item = widget.items[index];
-                                return _withSeparator(
-                                  index,
-                                  InkWell(
-                                    overlayColor: AppTheme.overlay(
-                                      AppColors.selectdropdownItemHover,
-                                      AppColors.selectdropdownItemPressed,
-                                    ),
-                                    onTap: item.enabled
-                                        ? () => _hide(selected: item.value)
-                                        : null,
-                                    child: Container(
-                                      // A plain row's items are as tall as
-                                      // the row itself.
-                                      constraints: BoxConstraints(
-                                        minHeight: widget._pill ? 48 : 44,
-                                      ),
-                                      alignment: widget._centered
-                                          ? Alignment.center
-                                          : AlignmentDirectional.centerStart,
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: widget._sidePadding,
-                                        vertical: 10,
-                                      ),
-                                      color: item.value == widget.value
-                                          ? AppColors.selectdropdownItemSelected
-                                          : null,
-                                      child: DefaultTextStyle(
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium!
-                                            .copyWith(
-                                              color: item.enabled
-                                                  ? AppColors
-                                                        .selectdropdownItemText
-                                                  : Theme.of(context)
-                                                        .disabledColor,
-                                            ),
-                                        child: item.child,
-                                      ),
-                                    ),
-                                  ),
-                                );
+                          top: AppColors.selectdropdownGlassTop,
+                          bottom: AppColors.selectdropdownGlassBottom,
+                          glow: AppColors.selectdropdownInnerGlow,
+                          shade: AppColors.selectdropdownInnerShade,
+                          glowSize: AppColors.selectdropdownInnerGlowSize,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxHeight: availableHeight,
+                            ),
+                            child: Focus(
+                              focusNode: _menuFocus,
+                              onKeyEvent: (_, event) {
+                                if (event is KeyDownEvent &&
+                                    event.logicalKey ==
+                                        LogicalKeyboardKey.escape) {
+                                  _hide(restoreFocus: true);
+                                  return KeyEventResult.handled;
+                                }
+                                return KeyEventResult.ignored;
                               },
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                padding: EdgeInsets.zero,
+                                itemCount: widget.items.length,
+                                itemBuilder: (_, index) {
+                                  final item = widget.items[index];
+                                  return _withSeparator(
+                                    index,
+                                    InkWell(
+                                      overlayColor: AppTheme.overlay(
+                                        AppColors.selectdropdownItemHover,
+                                        AppColors.selectdropdownItemPressed,
+                                      ),
+                                      onTap: item.enabled
+                                          ? () => _hide(selected: item.value)
+                                          : null,
+                                      child: Container(
+                                        // A plain row's items are as tall as
+                                        // the row itself.
+                                        constraints: BoxConstraints(
+                                          minHeight: widget._pill ? 48 : 44,
+                                        ),
+                                        alignment: widget._centered
+                                            ? Alignment.center
+                                            : AlignmentDirectional.centerStart,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: widget._sidePadding,
+                                          vertical: 10,
+                                        ),
+                                        color: item.value == widget.value
+                                            ? AppColors
+                                                  .selectdropdownItemSelected
+                                            : null,
+                                        child: DefaultTextStyle(
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium!
+                                              .copyWith(
+                                                color: item.enabled
+                                                    ? AppColors
+                                                          .selectdropdownItemText
+                                                    : Theme.of(context)
+                                                          .disabledColor,
+                                              ),
+                                          child: item.child,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ),

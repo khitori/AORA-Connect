@@ -26,11 +26,13 @@ class ServerSelector extends StatefulWidget {
     required this.selected,
     required this.onChanged,
     required this.pings,
+    this.onAddSubscription,
   });
   final List<ServerProfile> profiles;
   final ServerProfile? selected;
   final ValueChanged<ServerProfile>? onChanged;
   final NodePingController pings;
+  final VoidCallback? onAddSubscription;
 
   @override
   State<ServerSelector> createState() => _ServerSelectorState();
@@ -59,6 +61,7 @@ class _ServerSelectorState extends State<ServerSelector> {
     child: ListenableBuilder(
       listenable: Listenable.merge([pings, pings.connection]),
       builder: (context, _) {
+        final onAddSubscription = widget.onAddSubscription;
         final provider = pings.connection.activeProviderName;
         return TapRegion(
           groupId: _menuGroup,
@@ -72,70 +75,85 @@ class _ServerSelectorState extends State<ServerSelector> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    height: _rowHeight,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.contentPadding,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Tooltip(
-                            message: provider,
+                  if (onAddSubscription != null)
+                    Container(
+                      height: _rowHeight,
+                      alignment: AlignmentDirectional.centerStart,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTheme.contentPadding,
+                      ),
+                      child: Text(
+                        context.l10n.noSubscriptions,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    )
+                  else
+                    Container(
+                      height: _rowHeight,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTheme.contentPadding,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Tooltip(
+                              message: provider,
+                              child: Text(
+                                provider,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.labelLarge,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Tooltip(
+                            message: pings.busy
+                                ? context.l10n.checkServers
+                                : pings.lastCheckedAt?.toLocal().toString() ??
+                                      context.l10n.noCompletedCheck,
                             child: Text(
-                              provider,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.labelLarge,
+                              _status,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: AppColors.serverpanelStatusText,
+                                    fontSize: 11,
+                                  ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Tooltip(
-                          message: pings.busy
-                              ? context.l10n.checkServers
-                              : pings.lastCheckedAt?.toLocal().toString() ??
-                                    context.l10n.noCompletedCheck,
-                          child: Text(
-                            _status,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: AppColors.serverpanelStatusText,
-                                  fontSize: 11,
-                                ),
+                          const SizedBox(width: 12),
+                          IconIsland(
+                            children: [
+                              SubscriptionRefreshButton(
+                                connection: pings.connection,
+                                enabled: !pings.busy,
+                                errorScope: ConnectionErrorScope.connection,
+                              ).action(context),
+                              IslandAction(
+                                tooltip: pings.busy
+                                    ? context.l10n.cancelChecks
+                                    : '${_menuOpen ? context.l10n.checkAllServers : context.l10n.checkSelectedServer} · ${pings.connection.pingType.localizedLabel(context.l10n)}',
+                                icon: pings.busy
+                                    ? Icons.close_rounded
+                                    : Icons.network_check_rounded,
+                                active: pings.busy,
+                                onPressed: pings.busy
+                                    ? pings.cancel
+                                    : pings.canCheck
+                                    ? _menuOpen
+                                          ? pings.checkAll
+                                          : selected != null
+                                          ? pings.checkSelected
+                                          : null
+                                    : null,
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        IconIsland(
-                          children: [
-                            SubscriptionRefreshButton(
-                              connection: pings.connection,
-                              enabled: !pings.busy,
-                              errorScope: ConnectionErrorScope.connection,
-                            ).action(context),
-                            IslandAction(
-                              tooltip: pings.busy
-                                  ? context.l10n.cancelChecks
-                                  : '${_menuOpen ? context.l10n.checkAllServers : context.l10n.checkSelectedServer} · ${pings.connection.pingType.localizedLabel(context.l10n)}',
-                              icon: pings.busy
-                                  ? Icons.close_rounded
-                                  : Icons.network_check_rounded,
-                              active: pings.busy,
-                              onPressed: pings.busy
-                                  ? pings.cancel
-                                  : pings.canCheck
-                                  ? _menuOpen
-                                        ? pings.checkAll
-                                        : selected != null
-                                        ? pings.checkSelected
-                                        : null
-                                  : null,
-                            ),
-                          ],
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
                   Divider(
                     height: 1,
                     thickness: 1,
@@ -143,42 +161,81 @@ class _ServerSelectorState extends State<ServerSelector> {
                     endIndent: AppTheme.contentPadding,
                     color: AppColors.serverpanelDivider,
                   ),
-                  AppSelect<ServerProfile>(
-                    tapRegionGroupId: _menuGroup,
-                    onOpenChanged: (open) => setState(() => _menuOpen = open),
-                    value: selected,
-                    height: _rowHeight,
-                    readOnly: onChanged == null,
-                    showOutline: false,
-                    hoverHighlight: false,
-                    borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(_radius),
-                    ),
-                    items: [
-                      for (final profile in profiles)
-                        DropdownMenuItem(
-                          value: profile,
-                          child: ServerNodeDetails(
-                            profile: profile,
-                            pings: pings,
+                  if (onAddSubscription != null)
+                    Material(
+                      type: MaterialType.transparency,
+                      child: Semantics(
+                        button: true,
+                        child: InkWell(
+                          overlayColor: AppTheme.overlay(
+                            AppColors.selectHover,
+                            AppColors.selectPressed,
+                          ),
+                          onTap: onAddSubscription,
+                          child: Container(
+                            height: _rowHeight,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppTheme.contentPadding,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    context.l10n.addSubscription,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium,
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.add_rounded,
+                                  color: AppColors.selectArrow,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                    ],
-                    horizontalPadding: AppTheme.contentPadding,
-                    menuRadius: _radius,
-                    selectedChild: selected == null
-                        ? null
-                        : ServerNodeDetails(
-                            profile: selected!,
-                            pings: pings,
-                            compact: true,
+                      ),
+                    )
+                  else
+                    AppSelect<ServerProfile>(
+                      tapRegionGroupId: _menuGroup,
+                      onOpenChanged: (open) => setState(() => _menuOpen = open),
+                      value: selected,
+                      height: _rowHeight,
+                      readOnly: onChanged == null,
+                      showOutline: false,
+                      hoverHighlight: false,
+                      borderRadius: BorderRadius.vertical(
+                        bottom: Radius.circular(_radius),
+                      ),
+                      items: [
+                        for (final profile in profiles)
+                          DropdownMenuItem(
+                            value: profile,
+                            child: ServerNodeDetails(
+                              profile: profile,
+                              pings: pings,
+                            ),
                           ),
-                    onChanged: onChanged == null
-                        ? null
-                        : (profile) {
-                            if (profile != null) onChanged!(profile);
-                          },
-                  ),
+                      ],
+                      horizontalPadding: AppTheme.contentPadding,
+                      menuRadius: _radius,
+                      selectedChild: selected == null
+                          ? null
+                          : ServerNodeDetails(
+                              profile: selected!,
+                              pings: pings,
+                              compact: true,
+                            ),
+                      onChanged: onChanged == null
+                          ? null
+                          : (profile) {
+                              if (profile != null) onChanged!(profile);
+                            },
+                    ),
                 ],
               ),
             ),

@@ -76,8 +76,11 @@ void main() {
               home: Scaffold(
                 body: ListenableBuilder(
                   listenable: connection,
-                  builder: (_, _) =>
-                      ConnectionPage(connection: connection, pings: pings),
+                  builder: (_, _) => ConnectionPage(
+                    connection: connection,
+                    pings: pings,
+                    onAddSubscription: () {},
+                  ),
                 ),
               ),
             ),
@@ -111,7 +114,12 @@ void main() {
 
           connection.clearProfiles();
           await tester.pumpAndSettle();
-          expect(find.byType(ServerSelector).hitTestable(), findsNothing);
+          expect(
+            find.text('No subscriptions yet').hitTestable(),
+            findsOneWidget,
+          );
+          expect(find.text('Add subscription').hitTestable(), findsOneWidget);
+          expect(tester.getSize(slot), initialSlot);
           expect(tester.getRect(button), initialButton);
           expect(tester.takeException(), isNull);
         },

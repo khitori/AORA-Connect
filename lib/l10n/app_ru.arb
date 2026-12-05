@@ -47,7 +47,7 @@
   "insecureProfile": "В этом профиле отключена проверка сертификата TLS.",
   "addSubscription": "Добавить подписку",
   "savedSubscriptions": "Сохранённые подписки",
-  "noSubscriptions": "Подписок пока нет. Добавьте ссылку выше.",
+  "noSubscriptions": "У вас ещё нет подписок",
   "activeSubscriptionNodes": "Серверы активной подписки",
   "chooseSubscription": "Выберите подписку",
   "selectSubscription": "Выберите активную подписку",

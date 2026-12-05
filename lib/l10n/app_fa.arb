@@ -47,7 +47,7 @@
   "insecureProfile": "این پیکربندی تأیید گواهی TLS را غیرفعال می‌کند.",
   "addSubscription": "افزودن اشتراک",
   "savedSubscriptions": "اشتراک‌های ذخیره‌شده",
-  "noSubscriptions": "هنوز اشتراکی ندارید. پیوندی در بالا اضافه کنید.",
+  "noSubscriptions": "هنوز اشتراکی ندارید",
   "activeSubscriptionNodes": "سرورهای اشتراک فعال",
   "chooseSubscription": "انتخاب اشتراک",
   "selectSubscription": "اشتراک فعال را انتخاب کنید",

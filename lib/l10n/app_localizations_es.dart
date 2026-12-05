@@ -162,8 +162,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get savedSubscriptions => 'Suscripciones guardadas';
 
   @override
-  String get noSubscriptions =>
-      'Aún no hay suscripciones. Añade un enlace arriba.';
+  String get noSubscriptions => 'Aún no hay suscripciones';
 
   @override
   String get activeSubscriptionNodes => 'Servidores de la suscripción activa';

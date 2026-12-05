@@ -20,7 +20,105 @@ import '../storage/app_settings_store.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-class SubscriptionsPage extends StatefulWidget {
+/// The link field opens in a dialog. The link typed there is kept when the
+/// dialog is closed, and the dialog closes itself once the link is added.
+/// An error it showed goes away with it.
+Future<void> showAddSubscriptionDialog({
+  required BuildContext context,
+  required ConnectionController connection,
+  required TextEditingController subscriptionUrl,
+}) async {
+  bool allowEdit(BuildContext context) => allowConnectionEdit(
+    context,
+    connection,
+    context.l10n.disconnectSubscriptions,
+  );
+
+  Future<void> addSubscription(BuildContext dialogContext) async {
+    if (!allowEdit(dialogContext)) return;
+    final url = subscriptionUrl.text.trim();
+    await connection.addSubscription(url);
+    if (!dialogContext.mounted || connection.error != null) return;
+    subscriptionUrl.clear();
+    Navigator.pop(dialogContext);
+  }
+
+  if (!allowEdit(context)) return;
+  await showAppDialog<void>(
+    context: context,
+    builder: (dialogContext) => ListenableBuilder(
+      listenable: connection,
+      builder: (dialogContext, _) {
+        final error = connection.errorFor(ConnectionErrorScope.subscriptions);
+        final onConfirm = connection.supported && connection.canEdit
+            ? () => addSubscription(dialogContext)
+            : null;
+        return AppDialog(
+          title: context.l10n.addSubscription,
+          subtitle: context.l10n.addSubscriptionHelp,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SubscriptionInput(
+                controller: subscriptionUrl,
+                enabled: connection.canEdit,
+                onLoad: onConfirm,
+                showButtons: false,
+              ),
+              if (connection.busy) ...[
+                const SizedBox(height: AppTheme.sectionGap),
+                const LinearProgressIndicator(),
+              ],
+              if (error != null) ...[
+                const SizedBox(height: AppTheme.sectionGap),
+                // Inset like the subtext above.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: SelectableText(
+                    describeSubscriptionError(error, context.l10n),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          stackActions: true,
+          actions: [
+            PillButton(
+              key: const ValueKey('paste-subscription'),
+              label: context.l10n.paste,
+              textColor: AppColors.dialogPasteButtonText,
+              onPressed: connection.canEdit
+                  ? () => pasteSubscriptionLink(
+                      dialogContext,
+                      subscriptionUrl,
+                      canApply: () => connection.canEdit,
+                    )
+                  : null,
+            ),
+            PillButton(
+              key: const ValueKey('confirm-subscription'),
+              label: context.l10n.confirm,
+              multiplyColor: AppColors.dialogConfirmButton,
+              textColor: AppColors.dialogConfirmButtonText,
+              onPressed: onConfirm,
+            ),
+            PillButton(
+              label: context.l10n.cancel,
+              onPressed: () => Navigator.pop(dialogContext),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+  connection.clearError(ConnectionErrorScope.subscriptions);
+}
+
+class SubscriptionsPage extends StatelessWidget {
   const SubscriptionsPage({
     super.key,
     required this.connection,
@@ -32,120 +130,25 @@ class SubscriptionsPage extends StatefulWidget {
   final TextEditingController subscriptionUrl;
   final NodePingController pings;
 
-  @override
-  State<SubscriptionsPage> createState() => _SubscriptionsPageState();
-}
-
-class _SubscriptionsPageState extends State<SubscriptionsPage> {
-  bool _allowEdit() => allowConnectionEdit(
-    context,
-    widget.connection,
-    context.l10n.disconnectSubscriptions,
-  );
-
-  Widget _editControl(Widget child, {String? message}) => DisabledControlNotice(
-    disabled: !widget.connection.canEdit,
-    onTap: () => allowConnectionEdit(
-      context,
-      widget.connection,
-      message ?? context.l10n.disconnectSubscriptions,
-    ),
-    label: message ?? context.l10n.disconnectSubscriptions,
-    child: child,
-  );
-
-  /// The link field opens in a dialog. The link typed there is kept when the
-  /// dialog is closed, and the dialog closes itself once the link is added.
-  /// An error it showed goes away with it.
-  Future<void> _openAddDialog() async {
-    if (!_allowEdit()) return;
-    await showAppDialog<void>(
-      context: context,
-      builder: (dialogContext) => ListenableBuilder(
-        listenable: widget.connection,
-        builder: (dialogContext, _) {
-          final connection = widget.connection;
-          final error = connection.errorFor(ConnectionErrorScope.subscriptions);
-          final onConfirm = connection.supported && connection.canEdit
-              ? () => _addSubscription(dialogContext)
-              : null;
-          return AppDialog(
-            title: context.l10n.addSubscription,
-            subtitle: context.l10n.addSubscriptionHelp,
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SubscriptionInput(
-                  controller: widget.subscriptionUrl,
-                  enabled: connection.canEdit,
-                  onLoad: onConfirm,
-                  showButtons: false,
-                ),
-                if (connection.busy) ...[
-                  const SizedBox(height: AppTheme.sectionGap),
-                  const LinearProgressIndicator(),
-                ],
-                if (error != null) ...[
-                  const SizedBox(height: AppTheme.sectionGap),
-                  // Inset like the subtext above.
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: SelectableText(
-                      describeSubscriptionError(error, context.l10n),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            stackActions: true,
-            actions: [
-              PillButton(
-                key: const ValueKey('paste-subscription'),
-                label: context.l10n.paste,
-                textColor: AppColors.dialogPasteButtonText,
-                onPressed: connection.canEdit
-                    ? () => pasteSubscriptionLink(
-                        dialogContext,
-                        widget.subscriptionUrl,
-                        canApply: () => widget.connection.canEdit,
-                      )
-                    : null,
-              ),
-              PillButton(
-                key: const ValueKey('confirm-subscription'),
-                label: context.l10n.confirm,
-                multiplyColor: AppColors.dialogConfirmButton,
-                textColor: AppColors.dialogConfirmButtonText,
-                onPressed: onConfirm,
-              ),
-              PillButton(
-                label: context.l10n.cancel,
-                onPressed: () => Navigator.pop(dialogContext),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-    widget.connection.clearError(ConnectionErrorScope.subscriptions);
-  }
-
-  Future<void> _addSubscription(BuildContext dialogContext) async {
-    if (!_allowEdit()) return;
-    final url = widget.subscriptionUrl.text.trim();
-    await widget.connection.addSubscription(url);
-    if (!dialogContext.mounted || widget.connection.error != null) return;
-    widget.subscriptionUrl.clear();
-    Navigator.pop(dialogContext);
-  }
+  Widget _editControl(BuildContext context, Widget child, {String? message}) =>
+      DisabledControlNotice(
+        disabled: !connection.canEdit,
+        onTap: () => allowConnectionEdit(
+          context,
+          connection,
+          message ?? context.l10n.disconnectSubscriptions,
+        ),
+        label: message ?? context.l10n.disconnectSubscriptions,
+        child: child,
+      );
 
   @override
   Widget build(BuildContext context) {
-    final connection = widget.connection;
+    Future<void> openAddDialog() => showAddSubscriptionDialog(
+      context: context,
+      connection: connection,
+      subscriptionUrl: subscriptionUrl,
+    );
     final profiles = connection.profiles;
     final subscriptions = connection.subscriptions;
     final subscriptionError = connection.errorFor(
@@ -175,13 +178,13 @@ class _SubscriptionsPageState extends State<SubscriptionsPage> {
                         key: const ValueKey('add-subscription-toggle'),
                         tooltip: context.l10n.addSubscription,
                         icon: Icons.add_rounded,
-                        onPressed: _openAddDialog,
+                        onPressed: openAddDialog,
                       ),
                   ],
                 ),
                 const SizedBox(height: AppTheme.sectionLabelGap),
                 if (subscriptions.isEmpty)
-                  _AddSubscriptionButton(onPressed: _openAddDialog)
+                  _AddSubscriptionButton(onPressed: openAddDialog)
                 else
                   _SavedSubscriptionSelector(connection: connection),
                 if (profiles.isNotEmpty) ...[
@@ -215,6 +218,7 @@ class _SubscriptionsPageState extends State<SubscriptionsPage> {
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: _editControl(
+                      context,
                       ListTile(
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: AppTheme.contentPadding,
@@ -222,7 +226,7 @@ class _SubscriptionsPageState extends State<SubscriptionsPage> {
                         ),
                         title: ServerNodeDetails(
                           profile: profile,
-                          pings: widget.pings,
+                          pings: pings,
                         ),
                         trailing: selected
                             ? Icon(

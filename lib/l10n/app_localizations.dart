@@ -397,7 +397,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSubscriptions.
   ///
   /// In en, this message translates to:
-  /// **'No subscriptions yet. Add a link above.'**
+  /// **'No subscriptions yet'**
   String get noSubscriptions;
 
   /// No description provided for @activeSubscriptionNodes.

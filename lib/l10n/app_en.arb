@@ -61,7 +61,7 @@
   "insecureProfile": "This profile disables TLS certificate verification.",
   "addSubscription": "Add subscription",
   "savedSubscriptions": "Saved subscriptions",
-  "noSubscriptions": "No subscriptions yet. Add a link above.",
+  "noSubscriptions": "No subscriptions yet",
   "activeSubscriptionNodes": "Servers in active subscription",
   "chooseSubscription": "Choose a subscription",
   "selectSubscription": "Choose an active subscription",

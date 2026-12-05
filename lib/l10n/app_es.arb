@@ -47,7 +47,7 @@
   "insecureProfile": "Este perfil desactiva la verificación del certificado TLS.",
   "addSubscription": "Añadir suscripción",
   "savedSubscriptions": "Suscripciones guardadas",
-  "noSubscriptions": "Aún no hay suscripciones. Añade un enlace arriba.",
+  "noSubscriptions": "Aún no hay suscripciones",
   "activeSubscriptionNodes": "Servidores de la suscripción activa",
   "chooseSubscription": "Elegir suscripción",
   "selectSubscription": "Elegir suscripción activa",

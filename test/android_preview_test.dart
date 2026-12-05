@@ -61,7 +61,11 @@ void main() {
         MaterialApp(
           theme: AppTheme.current,
           home: Scaffold(
-            body: ConnectionPage(connection: connection, pings: pings),
+            body: ConnectionPage(
+              connection: connection,
+              pings: pings,
+              onAddSubscription: () {},
+            ),
           ),
         ),
       );

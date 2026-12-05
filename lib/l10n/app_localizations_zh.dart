@@ -155,7 +155,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get savedSubscriptions => '已保存的订阅';
 
   @override
-  String get noSubscriptions => '暂无订阅。请在上方添加链接。';
+  String get noSubscriptions => '暂无订阅';
 
   @override
   String get activeSubscriptionNodes => '当前订阅中的服务器';

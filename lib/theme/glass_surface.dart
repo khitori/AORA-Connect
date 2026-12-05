@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
@@ -223,4 +225,124 @@ class GlassBorder extends OutlinedBorder {
 
   @override
   int get hashCode => Object.hash(radius, innerBorder, side);
+}
+
+/// What sits behind glass: blurred by [blur] and with its colors boosted by
+/// [saturation] (1 keeps them as they are, 2 makes them twice as colorful),
+/// so the glass looks clear and lively instead of grey.
+ui.ImageFilter glassBackdropFilter({
+  required double blur,
+  required double saturation,
+}) {
+  final blurFilter = ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur);
+  if (saturation == 1) return blurFilter;
+  // Rec. 709 luminance weights keep the brightness while changing color.
+  const r = 0.2126, g = 0.7152, b = 0.0722;
+  final s = saturation, t = 1 - saturation;
+  return ui.ImageFilter.compose(
+    outer: ColorFilter.matrix([
+      r * t + s, g * t, b * t, 0, 0, //
+      r * t, g * t + s, b * t, 0, 0, //
+      r * t, g * t, b * t + s, 0, 0, //
+      0, 0, 0, 1, 0, //
+    ]),
+    inner: blurFilter,
+  );
+}
+
+/// The fill of a glass panel, painted behind its [child]: a top-to-bottom
+/// gradient from [top] to [bottom], a soft [glow] along the top edge and a
+/// soft [shade] along the bottom edge reaching [glowSize] px in. Everything is
+/// clipped to [shape].
+class GlassFinish extends StatelessWidget {
+  const GlassFinish({
+    super.key,
+    required this.shape,
+    required this.top,
+    required this.bottom,
+    required this.glow,
+    required this.shade,
+    required this.glowSize,
+    required this.child,
+  });
+
+  final ShapeBorder shape;
+  final Color top, bottom, glow, shade;
+  final double glowSize;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _GlassFinishPainter(
+      shape: shape,
+      top: top,
+      bottom: bottom,
+      glow: glow,
+      shade: shade,
+      glowSize: glowSize,
+    ),
+    child: child,
+  );
+}
+
+class _GlassFinishPainter extends CustomPainter {
+  const _GlassFinishPainter({
+    required this.shape,
+    required this.top,
+    required this.bottom,
+    required this.glow,
+    required this.shade,
+    required this.glowSize,
+  });
+
+  final ShapeBorder shape;
+  final Color top, bottom, glow, shade;
+  final double glowSize;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.save();
+    canvas.clipPath(shape.getOuterPath(rect));
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [top, bottom],
+        ).createShader(rect),
+    );
+    // A blurred band along one edge: everything outside the shape moved by
+    // [shift], so the blur bleeds in along the opposite edge.
+    void edge(Color color, double shift) {
+      if (color.a == 0 || glowSize <= 0) return;
+      final band = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(rect.inflate(glowSize * 4))
+        ..addPath(
+          shape.getOuterPath(rect.shift(Offset(0, shift))),
+          Offset.zero,
+        );
+      canvas.drawPath(
+        band,
+        Paint()
+          ..color = color
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, glowSize),
+      );
+    }
+
+    edge(glow, glowSize);
+    edge(shade, -glowSize);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_GlassFinishPainter old) =>
+      old.shape != shape ||
+      old.top != top ||
+      old.bottom != bottom ||
+      old.glow != glow ||
+      old.shade != shade ||
+      old.glowSize != glowSize;
 }

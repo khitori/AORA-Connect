@@ -410,6 +410,16 @@ class _AppShellState extends State<_AppShell> {
               _AppPage.connection => ConnectionPage(
                 connection: _connection,
                 pings: _pings,
+                onAddSubscription: () {
+                  setState(() => _page = _AppPage.subscriptions);
+                  unawaited(
+                    showAddSubscriptionDialog(
+                      context: context,
+                      connection: _connection,
+                      subscriptionUrl: _subscriptionUrl,
+                    ),
+                  );
+                },
               ),
               _AppPage.subscriptions => SubscriptionsPage(
                 connection: _connection,

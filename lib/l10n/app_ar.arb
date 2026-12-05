@@ -47,7 +47,7 @@
   "insecureProfile": "يُعطّل هذا الملف التحقق من شهادة TLS.",
   "addSubscription": "إضافة اشتراك",
   "savedSubscriptions": "الاشتراكات المحفوظة",
-  "noSubscriptions": "لا توجد اشتراكات بعد. أضف رابطًا أعلاه.",
+  "noSubscriptions": "لا توجد اشتراكات بعد",
   "activeSubscriptionNodes": "خوادم الاشتراك النشط",
   "chooseSubscription": "اختيار اشتراك",
   "selectSubscription": "اختر الاشتراك النشط",

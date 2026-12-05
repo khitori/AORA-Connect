@@ -161,7 +161,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedSubscriptions => 'Saved subscriptions';
 
   @override
-  String get noSubscriptions => 'No subscriptions yet. Add a link above.';
+  String get noSubscriptions => 'No subscriptions yet';
 
   @override
   String get activeSubscriptionNodes => 'Servers in active subscription';

@@ -47,7 +47,7 @@
   "insecureProfile": "此配置已禁用 TLS 证书验证。",
   "addSubscription": "添加订阅",
   "savedSubscriptions": "已保存的订阅",
-  "noSubscriptions": "暂无订阅。请在上方添加链接。",
+  "noSubscriptions": "暂无订阅",
   "activeSubscriptionNodes": "当前订阅中的服务器",
   "chooseSubscription": "选择订阅",
   "selectSubscription": "选择当前订阅",

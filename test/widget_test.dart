@@ -68,6 +68,29 @@ const _invalidLinkError =
     "This isn't a subscription link. Copy the full link that starts with https://.";
 
 void main() {
+  testWidgets('Empty connection panel opens the subscription dialog', (
+    tester,
+  ) async {
+    final engine = FakeEngine();
+    await tester.pumpWidget(MyApp(engine: engine));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No subscriptions yet'), findsOneWidget);
+    await tester.tap(find.text('Add subscription'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SubscriptionsPage), findsOneWidget);
+    expect(find.widgetWithText(AppDialog, 'Add subscription'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SubscriptionsPage), findsOneWidget);
+    expect(find.byType(AppDialog), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await engine.changes.close();
+    await engine.messages.close();
+  });
+
   testWidgets('Compact window buttons send tray and close commands', (
     tester,
   ) async {

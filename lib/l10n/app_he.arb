@@ -47,7 +47,7 @@
   "insecureProfile": "בפרופיל זה אימות תעודת TLS מושבת.",
   "addSubscription": "הוספת מינוי",
   "savedSubscriptions": "מינויים שמורים",
-  "noSubscriptions": "אין עדיין מינויים. יש להוסיף קישור למעלה.",
+  "noSubscriptions": "אין עדיין מינויים",
   "activeSubscriptionNodes": "שרתים במינוי הפעיל",
   "chooseSubscription": "בחירת מינוי",
   "selectSubscription": "בחירת מינוי פעיל",

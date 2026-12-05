@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -51,9 +49,17 @@ class FloatingBottomNavigation<T> extends StatelessWidget {
           child: ClipPath(
             clipper: const ShapeBorderClipper(shape: StadiumBorder()),
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-              child: ColoredBox(
-                color: AppColors.navpanelBackground,
+              filter: glassBackdropFilter(
+                blur: AppColors.navpanelBlur,
+                saturation: AppColors.navpanelSaturation,
+              ),
+              child: GlassFinish(
+                shape: const StadiumBorder(),
+                top: AppColors.navpanelBackgroundTop,
+                bottom: AppColors.navpanelBackgroundBottom,
+                glow: AppColors.navpanelInnerGlow,
+                shade: AppColors.navpanelInnerShade,
+                glowSize: AppColors.navpanelInnerGlowSize,
                 child: Padding(
                   padding: const EdgeInsets.all(6),
                   child: LayoutBuilder(

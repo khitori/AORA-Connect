@@ -47,7 +47,7 @@
   "insecureProfile": "Dieses Profil deaktiviert die Prüfung des TLS-Zertifikats.",
   "addSubscription": "Abonnement hinzufügen",
   "savedSubscriptions": "Gespeicherte Abonnements",
-  "noSubscriptions": "Noch keine Abonnements. Fügen Sie oben einen Link hinzu.",
+  "noSubscriptions": "Noch keine Abonnements",
   "activeSubscriptionNodes": "Server im aktiven Abonnement",
   "chooseSubscription": "Abonnement auswählen",
   "selectSubscription": "Aktives Abonnement auswählen",

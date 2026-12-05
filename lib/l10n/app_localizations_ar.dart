@@ -159,7 +159,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get savedSubscriptions => 'الاشتراكات المحفوظة';
 
   @override
-  String get noSubscriptions => 'لا توجد اشتراكات بعد. أضف رابطًا أعلاه.';
+  String get noSubscriptions => 'لا توجد اشتراكات بعد';
 
   @override
   String get activeSubscriptionNodes => 'خوادم الاشتراك النشط';

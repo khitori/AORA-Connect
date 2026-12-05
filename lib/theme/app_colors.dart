@@ -79,7 +79,18 @@ abstract final class AppColors {
     connectionstatusConnected: hsl(135, 59, 36),
 
     // Bottom navigation panel
-    navpanelBackground: hsl(0, 0, 100, alpha: 0.5),
+    navpanelBackgroundTop: hsl(0, 0, 100, alpha: 0.72),
+    navpanelBackgroundBottom: hsl(0, 0, 100, alpha: 0.62),
+    navpanelBlur: 5, // blur strength of what is behind the panel
+    navpanelSaturation: 1.6, // colors behind it: 1 = as is, 2 = twice as bright
+    navpanelInnerGlow: hsl(0, 0, 100, alpha: 0.7), // soft light along the top
+    navpanelInnerShade: hsl(
+      0,
+      0,
+      0,
+      alpha: 0.05,
+    ), // soft shade along the bottom
+    navpanelInnerGlowSize: 6, // how far the glow and shade reach in, px
     navpanelOuterBorder: hsl(60, 5.4, 85.5),
     navpanelInnerBorder: hsl(0, 0, 100, alpha: 0.75),
     navpanelShadow: hsl(240, 8, 9.8, alpha: 0.06),
@@ -152,10 +163,27 @@ abstract final class AppColors {
     selectInnerBorder: hsl(0, 0, 100, alpha: 0.75),
 
     // Select dropdown menu
-    selectdropdownGlass: hsl(0, 0, 100, alpha: 0.35),
-    selectdropdownOuterBorder: hsl(60, 5.1, 88.4),
-    selectdropdownInnerBorder: hsl(0, 0, 100, alpha: 0.75),
-    selectdropdownSeparator: hsl(60, 5.1, 88.4),
+    selectdropdownGlassTop: hsl(0, 0, 100, alpha: 0.45),
+    selectdropdownGlassBottom: hsl(0, 0, 100, alpha: 0.28),
+    selectdropdownBlur: 5, // blur strength of what is behind the menu
+    selectdropdownSaturation:
+        1.6, // colors behind it: 1 = as is, 2 = twice as bright
+    selectdropdownInnerGlow: hsl(
+      0,
+      0,
+      100,
+      alpha: 0.7,
+    ), // soft light along the top
+    selectdropdownInnerShade: hsl(
+      0,
+      0,
+      0,
+      alpha: 0.05,
+    ), // soft shade along the bottom
+    selectdropdownInnerGlowSize: 6, // how far the glow and shade reach in, px
+    selectdropdownOuterBorder: hsl(60, 5.1, 88.4, alpha: 0.60),
+    selectdropdownInnerBorder: hsl(0, 0, 100, alpha: 0.80),
+    selectdropdownSeparator: hsl(0, 0, 100, alpha: 0.30),
     selectdropdownItemText: hsl(240, 8, 9.8),
     selectdropdownItemSelected: hsl(240, 8, 9.8, alpha: 0.06),
     selectdropdownItemHover: hsl(240, 8, 9.8, alpha: 0.06),
@@ -307,7 +335,7 @@ abstract final class AppColors {
     connectbuttonIconOn: hsl(0, 0, 10),
     connectbuttonTextBusy: hsl(0, 0, 44),
     connectbuttonSpinner: hsl(38, 92, 56),
-    connectbuttonOuterBorder: hsl(0, 0, 10),
+    connectbuttonOuterBorder: hsl(0, 0, 0, alpha: 0.4),
     connectbuttonOuterBorderOn: hsl(32, 50, 40, alpha: 0.2),
     connectbuttonInnerBorder: hsl(0, 0, 100, alpha: 0.25),
     connectbuttonInnerBorderOn: hsl(0, 0, 100, alpha: 0.50),
@@ -326,7 +354,13 @@ abstract final class AppColors {
     connectionstatusConnected: hsl(135, 59, 55),
 
     // Bottom navigation panel
-    navpanelBackground: hsl(0, 0, 11, alpha: 0.75),
+    navpanelBackgroundTop: hsl(0, 0, 11, alpha: 0.75),
+    navpanelBackgroundBottom: hsl(0, 0, 11, alpha: 0.75),
+    navpanelBlur: 10, // blur strength of what is behind the panel
+    navpanelSaturation: 1.5, // colors behind it: 1 = as is, 2 = twice as bright
+    navpanelInnerGlow: hsl(0, 0, 10, alpha: 0), // soft light along the top
+    navpanelInnerShade: hsl(0, 0, 0, alpha: 0), // soft shade along the bottom
+    navpanelInnerGlowSize: 6, // how far the glow and shade reach in, px
     navpanelOuterBorder: hsl(25, 0, 0, alpha: 0.2),
     navpanelInnerBorder: hsl(0, 0, 25, alpha: 0.2),
     navpanelShadow: hsl(0, 0, 0, alpha: 0.3),
@@ -399,10 +433,16 @@ abstract final class AppColors {
     selectInnerBorder: hsl(0, 0, 25, alpha: 0.2),
 
     // Select dropdown menu
-    selectdropdownGlass: hsl(0, 0, 13, alpha: 0.7),
-    selectdropdownOuterBorder: hsl(25, 0, 0, alpha: 0.2),
-    selectdropdownInnerBorder: hsl(0, 0, 25, alpha: 0.2),
-    selectdropdownSeparator: hsl(0, 0, 15),
+    selectdropdownGlassTop: hsl(0, 0, 12, alpha: 0.7),
+    selectdropdownGlassBottom: hsl(0, 0, 12, alpha: 0.7),
+    selectdropdownBlur: 10, // blur strength of what is behind the menu
+    selectdropdownSaturation: 1.5, // colors behind it: 1 = as is, 2 = twice as bright
+    selectdropdownInnerGlow: hsl(0, 0, 0, alpha: 0), // soft light along the top
+    selectdropdownInnerShade: hsl(0, 0, 0, alpha: 0), // soft shade along the bottom
+    selectdropdownInnerGlowSize: 6, // how far the glow and shade reach in, px
+    selectdropdownOuterBorder: hsl(0, 0, 0, alpha: 0.3),
+    selectdropdownInnerBorder: hsl(0, 0, 20, alpha: 0.2),
+    selectdropdownSeparator: hsl(0, 0, 18),
     selectdropdownItemText: hsl(0, 0, 80),
     selectdropdownItemSelected: hsl(0, 0, 96, alpha: 0.03),
     selectdropdownItemHover: hsl(0, 0, 96, alpha: 0.03),
@@ -586,7 +626,13 @@ abstract final class AppColors {
   static Color get connectbuttonInnerLight => current.connectbuttonInnerLight;
   static Color get connectbuttonInnerLightOn =>
       current.connectbuttonInnerLightOn;
-  static Color get navpanelBackground => current.navpanelBackground;
+  static Color get navpanelBackgroundTop => current.navpanelBackgroundTop;
+  static Color get navpanelBackgroundBottom => current.navpanelBackgroundBottom;
+  static double get navpanelBlur => current.navpanelBlur;
+  static double get navpanelSaturation => current.navpanelSaturation;
+  static Color get navpanelInnerGlow => current.navpanelInnerGlow;
+  static Color get navpanelInnerShade => current.navpanelInnerShade;
+  static double get navpanelInnerGlowSize => current.navpanelInnerGlowSize;
   static Color get navpanelOuterBorder => current.navpanelOuterBorder;
   static Color get navpanelInnerBorder => current.navpanelInnerBorder;
   static Color get navpanelShadow => current.navpanelShadow;
@@ -662,7 +708,16 @@ abstract final class AppColors {
   static Color get selectHover => current.selectHover;
   static Color get selectPressed => current.selectPressed;
   static Color get selectInnerBorder => current.selectInnerBorder;
-  static Color get selectdropdownGlass => current.selectdropdownGlass;
+  static Color get selectdropdownGlassTop => current.selectdropdownGlassTop;
+  static Color get selectdropdownGlassBottom =>
+      current.selectdropdownGlassBottom;
+  static double get selectdropdownBlur => current.selectdropdownBlur;
+  static double get selectdropdownSaturation =>
+      current.selectdropdownSaturation;
+  static Color get selectdropdownInnerGlow => current.selectdropdownInnerGlow;
+  static Color get selectdropdownInnerShade => current.selectdropdownInnerShade;
+  static double get selectdropdownInnerGlowSize =>
+      current.selectdropdownInnerGlowSize;
   static Color get selectdropdownOuterBorder =>
       current.selectdropdownOuterBorder;
   static Color get selectdropdownInnerBorder =>
@@ -828,7 +883,13 @@ class AppPalette {
     required this.connectbuttonInnerShadeOn,
     required this.connectbuttonInnerLight,
     required this.connectbuttonInnerLightOn,
-    required this.navpanelBackground,
+    required this.navpanelBackgroundTop,
+    required this.navpanelBackgroundBottom,
+    required this.navpanelBlur,
+    required this.navpanelSaturation,
+    required this.navpanelInnerGlow,
+    required this.navpanelInnerShade,
+    required this.navpanelInnerGlowSize,
     required this.navpanelOuterBorder,
     required this.navpanelInnerBorder,
     required this.navpanelShadow,
@@ -891,7 +952,13 @@ class AppPalette {
     required this.selectHover,
     required this.selectPressed,
     required this.selectInnerBorder,
-    required this.selectdropdownGlass,
+    required this.selectdropdownGlassTop,
+    required this.selectdropdownGlassBottom,
+    required this.selectdropdownBlur,
+    required this.selectdropdownSaturation,
+    required this.selectdropdownInnerGlow,
+    required this.selectdropdownInnerShade,
+    required this.selectdropdownInnerGlowSize,
     required this.selectdropdownOuterBorder,
     required this.selectdropdownInnerBorder,
     required this.selectdropdownSeparator,
@@ -1031,7 +1098,13 @@ class AppPalette {
   final Color connectbuttonInnerShadeOn;
   final Color connectbuttonInnerLight;
   final Color connectbuttonInnerLightOn;
-  final Color navpanelBackground;
+  final Color navpanelBackgroundTop;
+  final Color navpanelBackgroundBottom;
+  final double navpanelBlur;
+  final double navpanelSaturation;
+  final Color navpanelInnerGlow;
+  final Color navpanelInnerShade;
+  final double navpanelInnerGlowSize;
   final Color navpanelOuterBorder;
   final Color navpanelInnerBorder;
   final Color navpanelShadow;
@@ -1094,7 +1167,13 @@ class AppPalette {
   final Color selectHover;
   final Color selectPressed;
   final Color selectInnerBorder;
-  final Color selectdropdownGlass;
+  final Color selectdropdownGlassTop;
+  final Color selectdropdownGlassBottom;
+  final double selectdropdownBlur;
+  final double selectdropdownSaturation;
+  final Color selectdropdownInnerGlow;
+  final Color selectdropdownInnerShade;
+  final double selectdropdownInnerGlowSize;
   final Color selectdropdownOuterBorder;
   final Color selectdropdownInnerBorder;
   final Color selectdropdownSeparator;

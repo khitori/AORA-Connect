@@ -159,7 +159,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get savedSubscriptions => 'מינויים שמורים';
 
   @override
-  String get noSubscriptions => 'אין עדיין מינויים. יש להוסיף קישור למעלה.';
+  String get noSubscriptions => 'אין עדיין מינויים';
 
   @override
   String get activeSubscriptionNodes => 'שרתים במינוי הפעיל';

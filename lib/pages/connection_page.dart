@@ -17,9 +17,11 @@ class ConnectionPage extends StatelessWidget {
     super.key,
     required this.connection,
     required this.pings,
+    required this.onAddSubscription,
   });
   final ConnectionController connection;
   final NodePingController pings;
+  final VoidCallback onAddSubscription;
 
   void _toggleConnection(BuildContext context) {
     if (connection.canStop) {
@@ -45,100 +47,115 @@ class ConnectionPage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, viewport) => SingleChildScrollView(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: viewport.maxHeight),
-        child: IntrinsicHeight(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Visibility(
-                  key: const ValueKey('connection-server-selector-slot'),
-                  visible: connection.profiles.isNotEmpty,
-                  maintainState: true,
-                  maintainAnimation: true,
-                  maintainSize: true,
-                  child: ServerSelector(
-                    pings: pings,
-                    profiles: connection.profiles,
-                    selected: connection.selected,
-                    onChanged: connection.canEdit
-                        ? connection.selectProfile
-                        : null,
-                  ),
-                ),
-                if (connection.selected?.insecure == true)
-                  Text(context.l10n.insecureProfile),
-                if (connection.selectedRequiresDifferentCore) ...[
-                  const SizedBox(height: 12),
-                  CoreMismatchNotice(connection: connection),
-                ],
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 32),
-                    child: Center(
-                      child: ConnectionButton(
-                        state: connection.state,
-                        busy: connection.busy,
-                        onPressed: connection.supported
-                            ? () => _toggleConnection(context)
-                            : null,
-                      ),
+  Widget build(BuildContext context) {
+    final profiles = connection.profiles;
+    final showEmptyPanel =
+        profiles.isEmpty &&
+        connection.subscriptions.isEmpty &&
+        !connection.busy;
+    return LayoutBuilder(
+      builder: (context, viewport) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: viewport.maxHeight),
+          child: IntrinsicHeight(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Visibility(
+                    key: const ValueKey('connection-server-selector-slot'),
+                    visible: profiles.isNotEmpty || showEmptyPanel,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: ServerSelector(
+                      pings: pings,
+                      profiles: profiles,
+                      selected: connection.selected,
+                      onAddSubscription: showEmptyPanel
+                          ? onAddSubscription
+                          : null,
+                      onChanged: connection.canEdit
+                          ? connection.selectProfile
+                          : null,
                     ),
                   ),
-                ),
-                _ConnectionStatus(
-                  parts: [
-                    connection.mode == ConnectionMode.tun
-                        ? 'TUN'
-                        : context.l10n.modeProxyShort,
-                    _capitalized(connection.state.localizedLabel(context.l10n)),
-                    connection.core.label,
+                  if (connection.selected?.insecure == true)
+                    Text(context.l10n.insecureProfile),
+                  if (connection.selectedRequiresDifferentCore) ...[
+                    const SizedBox(height: 12),
+                    CoreMismatchNotice(connection: connection),
                   ],
-                  // Red when disconnected, green when connected; while it
-                  // is connecting or stopping, the usual text color.
-                  stateColor: switch (connection.state) {
-                    TunnelState.stopped =>
-                      AppColors.connectionstatusDisconnected,
-                    TunnelState.running => AppColors.connectionstatusConnected,
-                    _ => null,
-                  },
-                ),
-                const SizedBox(height: 8),
-                // The connection check result; the line keeps its height
-                // while empty so nothing moves when a result arrives.
-                Tooltip(
-                  message: connection.localizedProbeResult(context.l10n) ?? '',
-                  child: Text(
-                    connection.localizedProbeResult(context.l10n) ?? '',
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: AppColors.connectionstatusCheckText),
-                  ),
-                ),
-                if (connection.errorFor(ConnectionErrorScope.connection) !=
-                    null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: SelectableText(
-                      connection.errorFor(ConnectionErrorScope.connection)!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
+                        child: ConnectionButton(
+                          state: connection.state,
+                          busy: connection.busy,
+                          onPressed: connection.supported
+                              ? () => _toggleConnection(context)
+                              : null,
+                        ),
                       ),
                     ),
                   ),
-              ],
+                  _ConnectionStatus(
+                    parts: [
+                      connection.mode == ConnectionMode.tun
+                          ? 'TUN'
+                          : context.l10n.modeProxyShort,
+                      _capitalized(
+                        connection.state.localizedLabel(context.l10n),
+                      ),
+                      connection.core.label,
+                    ],
+                    // Red when disconnected, green when connected; while it
+                    // is connecting or stopping, the usual text color.
+                    stateColor: switch (connection.state) {
+                      TunnelState.stopped =>
+                        AppColors.connectionstatusDisconnected,
+                      TunnelState.running =>
+                        AppColors.connectionstatusConnected,
+                      _ => null,
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  // The connection check result; the line keeps its height
+                  // while empty so nothing moves when a result arrives.
+                  Tooltip(
+                    message:
+                        connection.localizedProbeResult(context.l10n) ?? '',
+                    child: Text(
+                      connection.localizedProbeResult(context.l10n) ?? '',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.connectionstatusCheckText,
+                      ),
+                    ),
+                  ),
+                  if (connection.errorFor(ConnectionErrorScope.connection) !=
+                      null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: SelectableText(
+                        connection.errorFor(ConnectionErrorScope.connection)!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// "disconnected" -> "Disconnected"; scripts without capitals are unchanged.

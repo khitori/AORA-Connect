@@ -162,7 +162,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get savedSubscriptions => 'Сохранённые подписки';
 
   @override
-  String get noSubscriptions => 'Подписок пока нет. Добавьте ссылку выше.';
+  String get noSubscriptions => 'У вас ещё нет подписок';
 
   @override
   String get activeSubscriptionNodes => 'Серверы активной подписки';

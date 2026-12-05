@@ -162,8 +162,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get savedSubscriptions => 'اشتراک‌های ذخیره‌شده';
 
   @override
-  String get noSubscriptions =>
-      'هنوز اشتراکی ندارید. پیوندی در بالا اضافه کنید.';
+  String get noSubscriptions => 'هنوز اشتراکی ندارید';
 
   @override
   String get activeSubscriptionNodes => 'سرورهای اشتراک فعال';
